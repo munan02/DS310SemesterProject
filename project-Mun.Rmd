@@ -68,7 +68,7 @@ amr_ecoli
 ```
 
 ## Data Filtering
-I used select() to keep the 13 variables I plan to study. Resistance is my response variable. I compare resistant and susceptible isolates, so I removed the one intermediate record. Gene and identity show the genetic side. Year shows change over time. Country and geographic region will help me to identify geographic patterns. The source variables would allow me to examine the origin of the isolate.The species column define the key organism and antibiotic column is the specific drug. 
+I used select() to keep the 12 variables I plan to study. Resistance is my response variable. I compare resistant and susceptible isolates, so I removed the one intermediate record. Gene and identity show the genetic side. Year shows change over time. Country and geographic region will help me to identify geographic patterns. The source variables would allow me to examine the origin of the isolate.The species column define the key organism and antibiotic column is the specific drug. 
 
 I used filter() to only view Escherichia coli isolates, and with their unique biosample. One sample appeared twice. I grouped the data by biosample with group_by(). I kept the sample with measurement value. I used ungroup() to clear the grouping.
 
