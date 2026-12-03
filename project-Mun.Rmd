@@ -774,16 +774,18 @@ In backward elimination, first source was removed and the lowest AIC was 1152.0.
 **how to write about this**
 
 **Checking testing data**
-Now I use the testing data for my best model. I used predict() to get the probabilities, and a 0.5 cut-off. If the probability is above 0.5, the isolate is classified as resistant.
+Now I use the testing data for my best model. I used predict() to get the probabilities, and a 0.5 threshold. If the probability is above 0.5, the isolate is classified as resistant.
 
 ```{r echo = TRUE}
 pred <- predict(selected_model, amr_test, type = "response")
-pred_class <- factor(if_else(pred > 0.5, "resistant", "susceptible"),
-                     levels = c("susceptible", "resistant"))
+pred_class <- factor(if_else(pred > 0.5, "resistant", "susceptible"), levels = c("susceptible", "resistant"))
 confusionMatrix(pred_class, amr_test$resistance, positive = "resistant")  
 ```
+The numbers on the diagonal are the ones that are right. So for 128 isolates, the truth was susceptible and my model said susceptible. For 7 isolates, the truth was resistant and my model also said resistant. And for 85 isolates, the truth was resistant but my model said susceptible. For 2 isolates, the truth was susceptible but my model said resistant. So, out of 222 isolates, I got 135 isolates correct. 
+The accuracy is 60.8% which is not very high. The sensitivity is very low (7.6%). It means that out of all the resistant isolates, my model found only 7 out of 92. The specificity is very high (98.5%). It means that out of all the susceptible isolates, my model got 128 out of 130 isolates. 
+Here. calling a resistant isolate susceptible is worse. If a patient has a resistant isolate. and we say it is susceptible, they would get ampicillin. And it wouldn't work. But if we call a susceptible isolate resistant, a doctor would just choose a different antibiotic. My model makes the worse mistake 85 times. So I wouldn't trust my model to find resistant. 
 
-The accuracy is 60.8%. The model found only 7 of the 92 resistant isolates, and it called 85 resistant isolates susceptible.
+
 
 ```{r echo = TRUE}
 best_pred <- predict(selected_model, amr_test, type = "response")

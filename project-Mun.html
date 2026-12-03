@@ -1597,11 +1597,10 @@ with ampicillin resistance in my data.</p>
 <p><strong>how to write about this</strong></p>
 <p><strong>Checking testing data</strong> Now I use the testing data for
 my best model. I used predict() to get the probabilities, and a 0.5
-cut-off. If the probability is above 0.5, the isolate is classified as
+threshold. If the probability is above 0.5, the isolate is classified as
 resistant.</p>
 <pre class="r"><code>pred &lt;- predict(selected_model, amr_test, type = &quot;response&quot;)
-pred_class &lt;- factor(if_else(pred &gt; 0.5, &quot;resistant&quot;, &quot;susceptible&quot;),
-                     levels = c(&quot;susceptible&quot;, &quot;resistant&quot;))
+pred_class &lt;- factor(if_else(pred &gt; 0.5, &quot;resistant&quot;, &quot;susceptible&quot;), levels = c(&quot;susceptible&quot;, &quot;resistant&quot;))
 confusionMatrix(pred_class, amr_test$resistance, positive = &quot;resistant&quot;)  </code></pre>
 <pre><code>## Confusion Matrix and Statistics
 ## 
@@ -1630,8 +1629,22 @@ confusionMatrix(pred_class, amr_test$resistance, positive = &quot;resistant&quot
 ##                                           
 ##        &#39;Positive&#39; Class : resistant       
 ## </code></pre>
-<p>The accuracy is 60.8%. The model found only 7 of the 92 resistant
-isolates, and it called 85 resistant isolates susceptible.</p>
+<p>The numbers on the diagonal are the ones that are right. So for 128
+isolates, the truth was susceptible and my model said susceptible. For 7
+isolates, the truth was resistant and my model also said resistant. And
+for 85 isolates, the truth was resistant but my model said susceptible.
+For 2 isolates, the truth was susceptible but my model said resistant.
+So, out of 222 isolates, I got 135 isolates correct. The accuracy is
+60.8% which is not very high. The sensitivity is very low (7.6%). It
+means that out of all the resistant isolates, my model found only 7 out
+of 92. The specificity is very high (98.5%). It means that out of all
+the susceptible isolates, my model got 128 out of 130 isolates. Here.
+calling a resistant isolate susceptible is worse. If a patient has a
+resistant isolate. and we say it is susceptible, they would get
+ampicillin. And it wouldn’t work. But if we call a susceptible isolate
+resistant, a doctor would just choose a different antibiotic. My model
+makes the worse mistake 85 times. So I wouldn’t trust my model to find
+resistant.</p>
 <pre class="r"><code>best_pred &lt;- predict(selected_model, amr_test, type = &quot;response&quot;)
   best_pred &lt;- as_tibble(best_pred) %&gt;%
   rename(pred = value) %&gt;%
