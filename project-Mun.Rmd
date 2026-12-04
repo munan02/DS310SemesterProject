@@ -6,7 +6,7 @@ date: "2026-10-01"
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, message = TRUE, warning = FALSE)
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
 ```
 
 
@@ -16,7 +16,7 @@ library(tidymodels)
 library(caret)
 ```
 
-## INTRODUCTION
+## Introduction
 
 **Research Question: What factors are associated with Ampicillin resistance in Escherichia coli isolates?**
 
@@ -32,17 +32,17 @@ I removed the other 39 because they are ID numbers, technical details of the gen
 
 The final dataset "amr_ecoli" has 1,174 rows and 12 variables. The variables are: 
 
-**resistance** (Categorical): Ampicillin resistance result, resistant or susceptible.
-**antibiotic** (Categorical): Name of the antibiotic tested. All records are ampicillin.
-**species** (Categorical): Name of the bacterial species. After filtering, all records are Escherichia coli.
-**gene** (Categorical): Gene that carries the resistance-associated mutation, such as marR or soxS.
-**identity** (Quantitative): How closely the gene matches the reference sequence, in percent (%).
-**biosample** (Identifier): Unique ID of the bacterial sample.
-**host** (Categorical): Host the sample came from, such as Homo sapiens.
-**source** (Categorical): Where the sample was taken from, such as urine, blood, or a food item.
-**country** (Categorical): Country where the sample was collected.
-**year** (Quantitative): Year the sample was collected, in calendar years.
-**geographical_region** (Categorical): Region where the sample was collected (Africa, Americas, Asia, or Europe).
+**resistance** (Categorical): Ampicillin resistance result, resistant or susceptible.\
+**antibiotic** (Categorical): Name of the antibiotic tested. All records are ampicillin.\
+**species** (Categorical): Name of the bacterial species. After filtering, all records are Escherichia coli.\
+**gene** (Categorical): Gene that carries the resistance-associated mutation, such as marR or soxS.\
+**identity** (Quantitative): How closely the gene matches the reference sequence, in percent (%).\
+**biosample** (Identifier): Unique ID of the bacterial sample.\
+**host** (Categorical): Host the sample came from, such as Homo sapiens.\
+**source** (Categorical): Where the sample was taken from, such as urine, blood, or a food item.\
+**country** (Categorical): Country where the sample was collected.\
+**year** (Quantitative): Year the sample was collected, in calendar years.\
+**geographical_region** (Categorical): Region where the sample was collected (Africa, Americas, Asia, or Europe).\
 **measurement** (Categorical): Reported lab test result, such as "<= 4 mg/L". It is mostly an MIC (Minimum Inhibitory Concentration) in mg/L, and many values are cutoffs and not exact numbers.
 
 
@@ -58,7 +58,7 @@ amr_data <- read_csv("data/amr_records.csv")
 
 **Overview**
 
-I used the **glimpse()** function to examine the variable types and the structure of the dataset.  
+I used the glimpse() function to examine the variable types and the structure of the dataset.  
 
 ```{r}
 glimpse(amr_data)
@@ -91,7 +91,7 @@ I used select() to keep the 12 variables I plan to study. Resistance is my respo
 I used filter() to only view Escherichia coli isolates. I also removed the one intermediate record, so resistance has two clear groups: resistant and susceptible.
 
 I filtered my data so each biosample appears only once. Biosample is the ID of one bacterial sample, so it is unique to each row. 
-One sample appeared twice. So, I grouped the data by biosample with group_by(). I kept the sample with measurement value which is the lab test result. I used ungroup() to clear the grouping.
+One sample appeared twice. So, I grouped the data by biosample with group_by(). I kept the sample with measurement value which is the lab test result. I used ungroup() to clear the grouping. The final dataset has 1,174 rows and 12 variables.
 
 ```{r}
 amr_ecoli <- amr_ecoli %>%
@@ -103,11 +103,10 @@ select(resistance, antibiotic, species, gene, identity, biosample, host, source,
 amr_ecoli
 ```
 
-The final dataset has 1,174 rows and 12 variables
 
 **Missing Value Check**
 
-I used summarise(across(everything())) to count the missing values in every column. Then I used pivot_longer() to turn the result into two columns: the variable and its number of missing values.
+I used summarise(across(everything())) to count the missing values in every column. Then I used pivot_longer() to turn the result into two columns: the variable and its number of missing values. Source has the most missing values (335 of 1,174). Measurement has 124. Country and geographical region each have 62. Year has 20, and host has 18. The other variables have none. 
 
 ```{r}
 missing_data <- amr_ecoli %>%
@@ -119,9 +118,8 @@ missing_data <- amr_ecoli %>%
 missing_data
 ```
 
-Source has the most missing values (335 of 1,174). Measurement has 124. Country and geographical region each have 62. Year has 20, and host has 18. The other variables have none. 
 
-## Visualizations:
+## Visualizations
 
 **Resistance Distribution**
 
@@ -149,11 +147,7 @@ ggplot(amr_ecoli, aes(x = resistance, fill = resistance)) +
 
 This graph shows the overall distribution of resistance. Out of 1,174 E. coli records, 497 (42.3%) are resistant and 677 (57.7%) are susceptible to ampicillin. The two groups are fairly balanced.
 
-**Resistance by gene**
-
-The dataset has 6 unique genes. I used group_by() to group the data by gene. I used summarise() to count the total records, the resistant records, and the percent resistant in each gene. I used arrange(desc()) to sort the genes from the most records to the fewest.
-
-Then I made a proportional stacked bar chart. Each bar is one gene. The colors show the proportion of resistant and susceptible records. I used scale_fill_manual() to keep the same colors across my work.
+**Distribution of Gene**
 
 ```{r}
 amr_ecoli %>%
@@ -163,6 +157,15 @@ ggplot(aes(x = gene)) +
        x = "Gene",
        y = "Number of Records")
 ```
+
+This distribution shows how many records each gene has. The marR gene has almost all of the records (~96%) compared to the other genes. The acrR_1 and acrR_2 have 2 records each, and acrR has 1 record. The groups are very uneven. 
+
+
+**Resistance by gene**
+
+The dataset has 6 unique genes. I used group_by() to group the data by gene. I used summarise() to count the total records, the resistant records, and the percent resistant in each gene. I used arrange(desc()) to sort the genes from the most records to the fewest.
+
+Then I made a proportional stacked bar chart. Each bar is one gene. The colors show the proportion of resistant and susceptible records. I used scale_fill_manual() to keep the same colors across my work.
 
 ```{r}
 gene_group <- amr_ecoli %>%
@@ -174,7 +177,6 @@ gene_group <- amr_ecoli %>%
 gene_group
 
 ```
-
 
 
 ```{r}
@@ -194,8 +196,9 @@ ggplot(amr_ecoli, aes(x = gene, fill = resistance)) +
   )
 ```
 
-This plot compares resistant and susceptible records within each gene. The acrR, acrR_1, acrR_2, and soxR groups are 100% resistant, but they have only 1 to 10 records each. The soxS group is 90.3% resistant, with 31 records. The marR gene has the most records (1,128), and only 40.2% of them are resistant. The group sizes are very uneven, so I cannot confidently interpret the gene factor with ampicillin resistance.
+This plot compares resistant and susceptible records within each gene. The acrR, acrR_1, acrR_2, and soxR groups are 100% resistant, but they have only 1 to 10 records each. The soxS group is 90.3% resistant, with 31 records. The marR gene has the most records (1,128), and only 40.2% of them are resistant. 
 
+**Distribution of Geographic Region**
 
 ```{r}
 amr_ecoli %>%
@@ -206,6 +209,8 @@ amr_ecoli %>%
        x = "Geographic Region",
        y = "Number of Records")
 ```
+
+This distribution shows how many records each region has and also highlight the uneven sample size of each region. Most records come from the Americas (~77%). Europe has records around 21%. Asia and Africa  have only 12 and 9 records.
 
 **Resistance By Geographical region**
 
@@ -247,6 +252,7 @@ amr_ecoli %>%
 This graph shows ampicillin resistance in each region. Asia has the highest resistance (91.7%, 11 of 12 records). Africa has 66.7% (6 of 9). Europe has 46.4% (109 of 235). The Americas have the lowest, at 36.6% (313 of 856). Asia and Africa have very few records, so I cannot trust their percentages. The results suggest that region may be linked to resistance.
 
 **Distribution of Collection Year**
+
 ```{r}
 amr_ecoli %>%
   filter(!is.na(year)) %>%
@@ -259,6 +265,7 @@ amr_ecoli %>%
 Collection year is left skewed. There is one tall peak at 2019 to 2020 and a tail of earlier years. The range is 2008 to 2024. Most records come from 2020 and 2019. 
 
 **Resistance By Year**
+
 First I looked at collection year alone. I used summarise() to get the minimum, quartiles, IQR, mean, standard deviation, and maximum.
 
 
@@ -277,8 +284,6 @@ amr_ecoli %>%
 ```
 
 The records run from 2008 to 2024. The median year is 2019, and the middle half of the records fall between 2015 and 2020.
-
-
 Next I grouped by year and calculated the percent resistant in each year.
 
 ```{r}
@@ -307,10 +312,12 @@ ggplot(aes(x = year, y = percent_resistant)) +
   )
 ```
 
-This graph shows how the percent of resistant records changed across collection years from 2008 to 2024. The lowest percentage was in 2018 (0%), while the highest was in 2021 (100%). Resistance was around 33% in 2020 and increased to 75% in 2024. However, some years had very few records, which may affect the reliability of these percentages. It would be interesting to investigate why the resistance percentage increased after 2020 and whether this change is related to differences in sample sizes or other factors.
+This graph shows how the percent of resistant records changed across collection years from 2008 to 2024. The lowest percentage was in 2018 (0%), while the highest was in 2021 (100%). Resistance was around 33% in 2020 and increased to 75% in 2024. Some years had very few records (2018, 2021, 2024), which may affect the reliability of these percentages. It would be interesting to investigate why the resistance percentage increased after 2020 and whether this change is related to differences in sample sizes or other factors.
 
-**Collection Year and Region** 
-I wanted to know if region and year are connected. I made a boxplot of collection year for each region.
+**Collection Year and Region**
+
+I wanted to know if region and year are connected. I made a histogram of collection year for each region.
+
 ```{r}
 amr_ecoli %>%
   filter(!is.na(year), !is.na(geographical_region)) %>%
@@ -322,18 +329,7 @@ amr_ecoli %>%
        y = "Number of Records")
 ```
 
-```{r}
-amr_ecoli %>%
-  filter(!is.na(year), !is.na(geographical_region)) %>%
-  ggplot(aes(x = geographical_region, y = year, fill = geographical_region)) +
-  geom_boxplot(fill = "pink") +
-  labs(title = "Collection Year by Geographic Region",
-       x = "Geographic Region",
-       y = "Collection Year") +
-  theme(legend.position = "none")
-```
-
-The median year is very different in each region. It is about 2009 in Africa, 2014 in Europe, 2015 in Asia, and 2020 in the Americas. The middle half of the records for Americas and Europe falls within about 1 year (2019 to 2020 in the Americas, and 2013 to 2014 in Europe). So most records in those regions come from just one or two years. Asia and Africa have very few records (12 and 9). The dots are outliers. The Americas have many dots between 2008 and 2017 and a few after 2020. Europe has dots in 2008 to 2011 and 2016 to 2017. Asia has one dot at 2021, and Africa has dots at 2013 and 2014. Africa has no records after 2014, so we cannot interpret anything about Africa in 2020.
+The histograms show that each region has different years. The Americas have one tall peak around 2020, a smaller bar just before it, and a small bump around 2010. Europe has most of its records around 2014, and some around 2012. Asia and Africa have very few records. So their bars are small. Africa has records only in the earliest years and Asia has records around 2014 to 2016. So each region was sampled in different years. 
 
 ## Reference Sequence Identity
 
@@ -360,6 +356,7 @@ ggplot(amr_ecoli, aes(x = identity)) +
     y = "Number of Records"
   )
 ```
+
 The identity values range from 97.2% to 99.5%, with a mean of 98.0% and a median of 97.9%. The shape of the distribution is concentrated around 98%, with a few higher values. The center is around 97.9-98.0%. The spread is small, with a standard deviation of 0.24 and an IQR of 0, meaning the middle 50% of the records have the same identity value at the reported precision.
 
 This suggests that most records have very similar reference sequence identity values. However, this graph alone does not show whether sequence identity is associated with ampicillin resistance.
@@ -391,9 +388,11 @@ ggplot(amr_ecoli, aes(x = identity)) +
     y = "Number of Records"
   )
 ```
+
 The shape is almost the same in both groups. Each has one tall peak at about 98%, and very few records at other values. The center is the same, with a median of 97.9% in both groups. The spread is also small, with an IQR of 0 in both groups. The resistant group has a slightly larger spread (SD 0.35) than the susceptible group (SD 0.09). Reference Sequence Identity does not separate the two groups well. It may not be a useful predictor of resistance by itself.
 
 **Distribution of Host**
+
 ```{r}
 amr_ecoli %>%
   
@@ -414,6 +413,7 @@ amr_ecoli %>%
 Almost all records come from humans (1,111 records, about 94.6%). Only 45 records (about 3.8%) come from non-clinical sources, and 18 records have no host. 
 
 **Resistance By Source**
+
 The source column holds free text with many different values. Some values have lowercase and capital letter issues ("Urine" and "urine"), some values have different names for the same thing ("stool" and "faeces"), and some values are very long.
 
 I used mutate() and used str_to_lower() to change all the text to lowercase. Then I used str_length() to find the sources with more than 40 characters, and I used str_replace() to keep only the first word of these long names.
@@ -453,19 +453,24 @@ amr_source <- amr_ecoli %>%
            str_detect(source, "wound|abscess") ~ "wound/abscess",
            str_detect(source, "tissue") ~ "tissue",
            str_detect(source, "fluid") ~ "body fluid"))
-amr_source
 ```
+
+
+**Distribution of Records by Isolation Source in Human Host**
+
 
 ```{r}
 amr_source %>%
   ggplot(aes(x = source_group)) +
   geom_bar(fill = "lightblue", color = "black") +
   coord_flip() +
-  labs(title = "Distribution of Records by Isolation Source in Human Hosts",
+  labs(title = "Distribution of Records by Isolation Source",
+       subtitle = "In Human Hosts",
        x = "Isolation Source",
        y = "Number of Records")
 ```
 
+This graph shows how many human records each source group has. Urine has most of the records (~85%). Blood has 67 records (~8%). The other groups are very small: wound/abscess has 20 records, gastrointestinal has 16, tissue has 8, respiratory has 4 and body fluid has 3. 
 
 ```{r}
 amr_source %>%
@@ -484,14 +489,16 @@ scale_fill_manual(values = c("resistant" = "pink2", "susceptible" = "purple4")) 
 This visualization compares ampicillin resistance across seven isolation sources in human hosts. Gastrointestinal isolates have the highest resistance (87.5%), respiratory (75.0%) and body fluid (66.7%) also have more resistant records than susceptible ones. Blood is close to half, with 52.2% resistant. Wound/abscess (45.0%) and urine (36.3%) have more susceptible records than resistant ones. Tissue has the lowest resistance at 12.5%.
 
 
-## Modeling`
+## Modeling
 
 I have used logistic regression model because my response variable has two categorical values (susceptible or resistant). My model predicts the probability that an isolate is resistant. Resistance is 1 if the isolate is resistant and 0 if it is susceptible. 
 
-I chose four predictors from my dataset: gene, geographical region, collection year, and isolation source. There are only a few records that have a gene other than marR. Asia and Africa region have few records compared to Americas. So, I combined then. Gene became "marR" or "other and region became "Americas", or "other region".
+I chose four predictors from my dataset: gene, geographical region, collection year, and isolation source. There are only a few records that have a gene other than marR. Asia and Africa region have few records compared to Americas. So, I combined them. Gene became "marR" or "other" and region became "Americas", or "other region".
 
-For source_group, I chose urine and blood because they are the biggest groups. Urine has 547 records and blood has 54. The other body sites (respiratory, wound, tissue, and others) have only a few records each, so I put them together as "other". I kept the records with a missing source as their own group "missing". The records from non-human hosts are "non-human" group. 
+For source_group, urine and blood have more observations compared to the other body sites (respiratory, wound, tissue, and others). So I put them together as "other". The records from non-human hosts are in "non-human" group. For my visualization, I only looked at human samples. But in the model I kept non-human samples too. I put human and non-human sources in my modeling because my research questions asks if source is linked to resistance.
 
+The dataset has 838 rows after removing records with missing values and was then randomly divided into a training set (80%) and a testing set(20%). The training set will be used to build the model and the testing set will be used to evaluate its performance. A random seed of 210 was set to ensure reproducibility. Now the training set has 670 rows and the testing set has 168 rows. 
+ 
 
 ```{r}
 amr_model <- amr_ecoli %>%
@@ -500,16 +507,13 @@ amr_model <- amr_ecoli %>%
          geo_region_group = if_else(geographical_region == "Americas", "Americas", "other region"),  
          source = str_to_lower(source),                                     
          source = if_else(str_length(source) > 40, str_replace(source, " .*", ""), source),
-         source_group = if_else(is.na(host), "Host missing",
-                                if_else(host != "Homo sapiens", "non-human",
-                                        if_else(is.na(source), "missing",
-                                                if_else(str_detect(source, "urine"), "urine",
-                                                        if_else(str_detect(source, "blood"), "blood", "other")))))) %>%
-  filter(!is.na(geographical_region), !is.na(year), !is.na(gene))
+         source_group = if_else(host != "Homo sapiens", "non-human",
+                                if_else(str_detect(source, "urine"), "urine",
+                                        if_else(str_detect(source, "blood"), "blood", "other"))))  %>%
+  filter(!is.na(geographical_region), !is.na(year), !is.na(gene), !is.na(source))
 amr_model
 ```
 
-The modeling data has 1,109 rows.
 
 ## Performing the split
 ```{r}
@@ -529,60 +533,69 @@ glimpse(amr_train)
 ```{r}
 glimpse(amr_test)
 ```
-The training set has 887 rows and the testing set has 222 rows. 
- 
 
-## Inspect some Categorical variables:
+
+## Inspect Categorical variables:
 
 ```{r}
 amr_train %>%
   count(resistance, gene_group)  
 ```
 
+Here the "other" gene group has only 23 records, and 21 of them are resistant isolates. It has 2 susceptible isolates. So, we do not have much information about the susceptible isolates. So, the results should be interpreted carefully.
+
+
 ```{r}
 amr_train %>%
   count(resistance, geo_region_group)
 ```
+"other region" has 40 records and 31 of them are resistant isolates. "Americas" has 225 resistant isolates out of 630 resistance records. 
 
 ```{r}
 amr_train %>%
   count(resistance, source_group)
 ```
 
-
-Region and source groups all have both resistant and susceptible records. The "other" gene group has only 23 records, and 22 of them are resistant. It has 1 susceptible record. So, we do not have much information about the susceptible isolates. I have to be careful when I interpret my analysis.
+In source_group, Urine samples have the highest number of records, with 193 resistant isolates out of 542 records. Blood sample have 24 isolates out of 47 records. Other sources have 24 resistant isolates and non-human sources have 15 resistant isolates.
 
 
 ## Model Building
-First, I did modeling with one predictor and then I made models with multiple predictor.  I used tidy() to see the coefficients and glance() to see the AIC. A lower AIC means a better model. A positive estimate means a higher probability of resistance, and a negative estimate means a lower probability.
+
+First, I did modeling with one predictor and then I made models with multiple predictor. I used tidy() to see the coefficients and glance() to see the AIC. A lower AIC means a better model. A positive estimate means a higher probability of resistance, and a negative estimate means a lower probability.
 
 **Model with year**
 
 ```{r}
 m_year <- glm(resistance ~ year, data = amr_train, family = "binomial")
 tidy(m_year)
-glance(m_year)
 ```
+
+
+$$\log\left(\frac{p}{1-p}\right) = 129.5 - 0.0644 \times \text{year}$$
+
+The purpose of this model is to see if resistance changed over time (2008 to 2024). The year estimate is negative (-0.064). So as the year increases, the probability of resistance decreases. The p-value is 0.027 < 0.05, so the relationship between collection year and ampicillin resistance was statistically significant.
 
 ```{r}
 newdata <- tibble(year = c(2008, 2016, 2024))
 m_year %>% predict(newdata, type = "response")
 ```
 
+```{r}
+glance(m_year)
+```
 
-$$\log\left(\frac{p}{1-p}\right) = 71.7 - 0.0358 \times \text{year}$$
-
-I want to know if resistance changed over time (2008 to 2024). The year estimate is negative (-0.036). So as the year increases, the probability of resistance decreases.  The estimated probability of resistance was 47.5% in 2008, 40.4% in 2016, and 33.8% in 2024. My Resistance by Year graph also had fluctuations with no clear trend.
-The p-value is 0.066 > 0.05, so the relationship between collection year and ampicillin resistance was not statistically significant. The AIC is 1187.0.
+The estimated probability of resistance was 55.8% in 2008, 43.0% in 2016, and 31.0% in 2024. So, the probability of resistance has a decreasing pattern over years. The AIC is 890.3. 
 
 **Model with geographical region**
 
 ```{r}
 m_region <- glm(resistance ~ geo_region_group, data = amr_train, family = "binomial")
 tidy(m_region)
-glance(m_region)
 ```
 
+$$\log\left(\frac{p}{1-p}\right) = -0.588 + 1.82 \times \text{OtherRegion}$$
+
+The purpose of my region modeling is to see if geographical region helps predict ampicillin resistance. The variable OtherRegion is 1 for the other regions and 0 for the Americas. The region coefficient is positive (1.82), so isolates from the other regions are more likely to be resistant than isolates from the Americas. The p-value for geographical region is 0.0000025 < 0.05. So, the relationship between geographical region and ampicillin resistance was statistically significant.
 
 
 ```{r}
@@ -590,57 +603,69 @@ newdata_region <- tibble(geo_region_group = c("Americas", "other region"))
 m_region %>% predict(newdata_region, type = "response")
 ```
 
-$$\log\left(\frac{p}{1-p}\right) = -0.568 + 0.500 \times \text{OtherRegion}$$
-With my region modeling I want to see if geographical region helps to predict resistance. The variable OtherRegion is 1 for the other regions and 0 for the Americas. The negative intercept (-0.568) indicates that isolates from the Americas are more likely to be susceptible than resistant, with an estimated 36.2% probability of resistance. 
-Here the region coefficient is positive (0.500), so isolates from the other regions are more likely to be resistant than isolates from the Americas.  The p-value for geographical region is 0.0018 < 0.05. So, the relationship between geographical region and ampicillin resistance was statistically significant. The AIC is 1180.7. This is lower than the year model (1187.0), so region is a better predictor than year.
+```{r}
+glance(m_region)
+```
+
+The estimated probability of resistance was 35.7% in Americas and 77.5% in the other regions. The AIC is 867.9. This is lower than the year model (890.3), so region is a better predictor than year.
+
 
 **Model with source**
  
 ```{r}
 m_source <- glm(resistance ~ source_group, data = amr_train, family = "binomial")
 tidy(m_source)
+```
+
+$$\log\left(\frac{p}{1-p}\right) = 0.043 - 0.513 \times \text{non-human} + 0.245 \times \text{other human} - 0.635 \times \text{urine}$$
+The purpose of the source model is to see if the isolation source helps to predict resistance. Source has 4 groups, so R makes 3 dummy variables. Blood is the baseline group. The other two coefficients are negative: non-human (-0.513) and urine (-0.635). So isolates from those sources are less likely to be resistant than blood isolates. The coefficient for other is positive (0.245), so isolates from these sources are more likely to be resistant than blood isolates. The urine difference was statistically significant with a p value of 0.038 which is less than 0.05.
+
+```{r}
+newdata_source <- tibble(source_group = c("blood", "urine", "non-human", "other"))
+m_source %>% predict(newdata_source, type = "response")
+```
+```{r}
 glance(m_source)
 ```
 
-```{r}
-newdata_source <- tibble(source_group = c("blood", "urine", "missing", "non-human", "other"))
-m_source %>% predict(newdata_source, type = "response")
-```
+The estimated probability of resistance for blood was 51.1%. For urine (35.6%) and non-human (38.5%), the estimated probability of resistance is lower than blood. But for other it was 57.1%, which  is higher than blood. The AIC is 888.3. This is higher than the region model. So, source is not a better predictor than region.  
 
-$$\log\left(\frac{p}{1-p}\right) = -0.074 - 0.246 \times \text{missing} - 0.283 \times \text{non-human} + 0.393 \times \text{other human} - 0.525 \times \text{urine}$$
-I wanted to check if the isolation source helps to predict resistance. Source has 5 groups, so R makes 4 variables. Blood is the baseline group. 
-The other three coefficients are negative: missing (-0.246), non-human (-0.283) and urine (-0.525). So isolates from those sources are less likely to be resistant than blood isolates. The coefficient for other is positive (0.393), so isolates from these sources are more likely to be resistant than blood isolates (57.9%). But none of these differences was statistically significant at the 0.05 level.
-The AIC is 1185.2. This is higher than the region model. So, source is not a better predictor than region. 
-
-For my research question, this model does not provide strong evidence that isolation source is associated with resistance. I have combined the smaller source categories into the "other" group. So, the model can't show the individual differences. Also, the "missing" and "non-human" groups are not real body sites. So, I won't interpret the findings for these. 
+For my research question, this model does not provide enough evidence that isolation source is associated with resistance. I have combined the smaller source categories into the "other" group. So, the model can't show the individual differences. 
 
 **Model with gene**
  
 ```{r}
 m_gene <- glm(resistance ~ gene_group, data = amr_train, family = "binomial")
 tidy(m_gene)
-glance(m_gene)
 ```
 
+$$\log\left(\frac{p}{1-p}\right) = -0.561 + 2.91 \times \text{gene_other}$$
+
+The purpose of this model is to see if the gene helps to predict resistance. The variable gene_other is 1 for a gene other than marR and 0 for marR. The gene coefficient is positive (2.91). So isolates with another gene are more likely to be resistant. The p-value is less than 0.001, which is smaller than 0.05. This suggests an association between gene and ampicillin resistance. But the other gene group had only 2 susceptible records, so it is hard to trust.
+ 
 ```{r}
 newdata_gene <- tibble(gene_group = c("marR", "other"))
 m_gene %>% predict(newdata_gene, type = "response")
 ```
 
-$$\log\left(\frac{p}{1-p}\right) = -0.511 + 3.60 \times \text{gene\_other}$$
- 
- 
-I want to see if the gene helps to predict resistance. The variable gene_other is 1 for a gene other than marR and 0 for marR. The estimated probability of resistance for marR isolates is 37.5%. The gene coefficient is positive (3.60), so isolates with another gene are more likely to be resistant. Their estimated probability is 95.7%. The p-value is less than 0.001, so gene is statistically significant. But the other gene group had only 1 susceptible record. The AIC is 1155.4, which is the lowest of the four simple models.
+```{r}
+glance(m_gene)
+```
+
+The estimated probability of resistance for marR isolates is 36.3% which is less than the estimated probability of other gene (91.3%). The AIC is 865.5, which is lower than the other simple models. 
 
 **Building Multiple Models**
 
 **Gene and region**
  
 ```{r}
-m_gene_region <- glm(resistance ~ gene_group + geo_region_group, data = amr_train, family = "binomial") 
+m_gene_region <- glm(resistance ~ gene_group + geo_region_group, data = amr_train, family = "binomial")
 tidy(m_gene_region)
-glance(m_gene_region)
 ```
+
+$$\log\left(\frac{p}{1-p}\right) = -0.648 + 2.69 \times \text{gene_other} + 1.66 \times \text{OtherRegion}$$
+
+The purpose of this model is to see if gene and region together predict resistance better than gene or region alone. The gene coefficient (2.69) is positive, so isolates with another gene are more likely to be resistant than marR isolates from the same region.  The region coefficient (1.66) is also positive. So, isolates in other regions are more likely to be resistant than isolates in Americas for the same gene. 
 
 ```{r}
 newdata_gr <- tibble(gene_group = c("marR", "marR", "other", "other"),
@@ -648,118 +673,155 @@ newdata_gr <- tibble(gene_group = c("marR", "marR", "other", "other"),
 m_gene_region %>% predict(newdata_gr, type = "response")
 ```
 
+```{r}
+glance(m_gene_region)
+```
 
-$$\log\left(\frac{p}{1-p}\right) = -0.614 + 3.52 \times \text{gene\_other} + 0.437 \times \text{OtherRegion}$$
-Gene and region were the two best simple models, so I put them together to see if they predict resistance better. 
-The gene coefficient (3.52) is positive, so isolates with another gene have a higher probability of resistance than marR isolates from the same region. The region coefficient (0.437) is positive too, so isolates from the other regions have a higher probability of resistance than isolates from the Americas with the same gene. The AIC is 1150.4, which is lower than the gene model (1155.4). So adding region improved the model.
+The estimated probability of resistance was 34.3% for a marR isolate from the Americas and 73.2% for a marR isolate from the other regions. For an isolate with another gene, it was 88.6% in the Americas and 97.6% in the other regions. The AIC is 847.2, which is lower than the gene model (865.5) and the region model (867.9). So adding region to gene improved the model.
 
 **Gene and year**
+
 
 ```{r}
 m_gene_year <- glm(resistance ~ gene_group + year, data = amr_train, family = "binomial")
 tidy(m_gene_year)
-glance(m_gene_year)
 ```
 
+$$\log\left(\frac{p}{1-p}\right) = 82.7 + 2.82 \times \text{gene_other} - 0.0412 \times \text{year}$$
+The purpose of this model is to see if gene and year together predict resistance better than gene or year alone. The gene coefficient is positive (2.82), so isolates with another gene are more likely to be resistant than marR isolates in the same year. The year coefficient is negative (-0.0412), so the probability of resistance decreases over time for the same gene. The p value for year is 0.17 which is greater than 0.05. So year is not statistically significant here. 
 
 ```{r}
 newdata_gy <- tibble(gene_group = "marR", year = c(2008, 2016, 2024))
 m_gene_year %>% predict(newdata_gy, type = "response")
 ```
 
-$$\log\left(\frac{p}{1-p}\right) = 52.3 + 3.55 \times \text{gene\_other} - 0.0262 \times \text{year}$$
-I wanted to see if year adds anything when gene is already in the model.The gene coefficient is positive (3.55). So, isolates with another gene have a higher probability of resistance than marR isolates. The year coefficient is negative (-0.0262). So, the probability of resistance decreases over time. 
+```{r}
+glance(m_gene_year)
+```
 
-For marR isolates, the predicted probability of resistance decreases from 43.6% in 2008 to 38.6% in 2016 and 33.7% in 2024. The AIC is 1155.7. This is higher than the gene and region model (1150.4).
+For marR isolates, the estimated probability of resistance decreases from 47.5% in 2008 to 39.4% in 2016 and 31.8% in 2024. The AIC is 865.6. This is higher than the gene model (865.5) and higher than the gene and region model (847.2). So adding year to gene did not improve the model.
 
 **Region and year**
 
 ```{r}
 m_region_year <- glm(resistance ~ geo_region_group + year, data = amr_train, family = "binomial")
 tidy(m_region_year)
-glance(m_region_year)
 ```
+
+$$\log\left(\frac{p}{1-p}\right) = -257.8 + 2.92 \times \text{OtherRegion} + 0.127 \times \text{year}$$
+The purpose of this model is to see if region and year together predict resistance better than region or year alone. The region coefficient is positive (2.92), so isolates from the other regions are more likely to be resistant than isolates from the Americas when year is the same. The year coefficient is also positive (0.127), so the probability of resistance increases over time in the same region. Both the p values are smaller than 0.05. So, both were statistically significant. 
 
 ```{r}
 newdata_ry <- tibble(geo_region_group = c("Americas", "other region"), year = 2020)
 m_region_year %>% predict(newdata_ry, type = "response")
 ```
 
-$$\log\left(\frac{p}{1-p}\right) = -19.5 + 0.553 \times \text{OtherRegion} + 0.0094 \times \text{year}$$
-The region coefficient is positive (0.553), suggesting that isolates from other regions have higher probability of resistance than isolates from the Americas when year is the same. The year coefficient is also positive (0.0094). It suggests a small increase of resistance over time in the same region. The AIC was 1182.6, which is higher than the region-only model (1180.7). 
+```{r}
+glance(m_region_year)
+```
+
+In 2020, the estimated probability of resistance is 36.7% in the Americas and 91.5% in the other regions. The AIC is 863.4, which is lower than the region model (867.9). So adding year to region improved the model. But it is higher than the gene and region model (847.2).
+ 
 
 **Gene, region, and year**
 
 ```{r}
 m_gene_region_year <- glm(resistance ~ gene_group + geo_region_group + year, data = amr_train, family = "binomial")
 tidy(m_gene_region_year)
-glance(m_gene_region_year)
 ```
+
+$$\log\left(\frac{p}{1-p}\right) = -351.5 + 3.03 \times \text{gene_other} + 3.23 \times \text{OtherRegion} + 0.174 \times \text{year}$$  
+
+
+The purpose of this model is to see if adding year to the gene and region model helps to predict resistance better. All three coefficients are positive. The positive gene coefficient (3.03) means isolates with another gene are more likely to be resistant than marR isolates. The region coefficient (3.23) means isolates from the other regions are more likely to be resistant than isolates from the Americas. The year coefficient (0.174) means the probability of resistance increases over time. The p-values are smaller than 0.05, so all three were statistically significant.
 
 ```{r}
 newdata_gry <- tibble(gene_group = "marR", geo_region_group = c("Americas", "other region"), year = 2020)
 m_gene_region_year %>% predict(newdata_gry, type = "response")
 ```
 
-
-$$\log\left(\frac{p}{1-p}\right) = -36.1 + 3.54 \times \text{gene\_other} + 0.536 \times \text{OtherRegion} + 0.0176 \times \text{year}$$
-
-I wanted to check if adding year with the gene and region model helps to predict the model better. For a marR isolate in 2020, the estimated probability of resistance is 35.5% in the Americas and 48.5% in the other regions. The AIC is 1152.0. This is much lower than the region and year model (1182.6), but it is higher than the gene and region model (1150.4). So adding year did not improve the model.
-
-**Source, gene, and year**
-## NOTE:  not sure if i really need this model... have to ask. dotn think source helps.
-
-```{r echo = TRUE}
-m_source_gene_year <- glm(resistance ~ source_group + gene_group + year, data = amr_train, family = "binomial")
-tidy(m_source_gene_year)
-glance(m_source_gene_year)
+```{r}
+glance(m_gene_region_year)
 ```
 
+For a marR isolate in 2020, the estimated probability of resistance is 35.4% in the Americas and 93.3% in the other regions. The AIC is 839.1. This is lower than the region and year model (863.4) and lower than the gene and region model (847.2). So adding year improved the model.
+ 
+
+**Source, gene, and year**
+
 ```{r}
-newdata_sgy <- tibble(source_group = c("blood", "urine", "missing", "non-human", "other"),
+m_source_gene_year <- glm(resistance ~ source_group + gene_group + year, data = amr_train, family = "binomial")
+tidy(m_source_gene_year)
+```
+
+$$\log\left(\frac{p}{1-p}\right) = 31.8 - 0.867 \times \text{non-human} + 0.046 \times \text{other human} - 0.486 \times \text{urine} + 2.86 \times \text{gene_other} - 0.0158 \times \text{year}$$
+
+The purpose of this model is to see if source helps predict resistance when added in the gene and year model. Blood is the baseline group. The gene coefficient is positive (2.86), so isolates with another gene are more likely to be resistant than marR isolates. The year coefficient is negative (-0.0158), so the probability of resistance decreases slightly over time. The coefficients for non-human (-0.867) and urine (-0.486) are negative, so those isolates are less likely to be resistant than blood isolates. The coefficient for other (0.046) is positive, but very small. The p-value for gene is less than 0.001, so gene was statistically significant. The p-values for year (0.69), non-human (0.084), urine (0.22) and other (0.92) are all greater than 0.05, so they were not statistically significant. 
+
+```{r}
+newdata_sgy <- tibble(source_group = c("blood", "urine", "non-human", "other"),
                       gene_group = "marR", year = 2020)
 m_source_gene_year %>% predict(newdata_sgy, type = "response")
 ```
 
-$$\log\left(\frac{p}{1-p}\right) = -35.1 - 0.225 \times \text{missing} - 1.03 \times \text{non-human} + 0.067 \times \text{other human} - 0.609 \times \text{urine} + 3.78 \times \text{gene\_other} + 0.0174 \times \text{year}$$
-For a marR isolate in 2020, the estimated probability of resistance is 49.7% for blood, 35.0% for urine, 44.1% for missing, 26.0% for non-human and 51.4% for other human. The AIC is 1156.0. This is higher than the gene, region, and year model (1152.0), so this model is not better.
-
-**Full Model**
 ```{r}
-full_model <- glm(resistance ~ gene_group + geo_region_group + year + source_group,
-                  data = amr_train, family = "binomial")
-tidy(full_model)
-glance(full_model)
+glance(m_source_gene_year)
 ```
 
+For a marR isolate in 2020, the estimated probability of resistance is 46.6% for blood, 34.9% for urine, 26.8% for non-human and 47.8% for other. The AIC is 866.4. This is higher than the gene and year model (865.6) and higher than the gene, region, and year model (839.1), so this model is not better.
+
+**Full Model**
+
+
 ```{r}
-newdata_full <- tibble(source_group = c("blood", "urine", "missing", "non-human", "other"),
-                       gene_group = "marR", geo_region_group = "Americas", year = 2020)
+full_model <- glm(resistance ~ gene_group + geo_region_group + year + source_group, data = amr_train, family = "binomial")
+tidy(full_model)
+```
+
+$$\log\left(\frac{p}{1-p}\right) = -330.4 + 3.02 \times \text{gene_other} + 3.04 \times \text{OtherRegion} + 0.163 \times \text{year} - 0.365 \times \text{non-human} + 0.190 \times \text{other human} - 0.101 \times \text{urine}$$
+
+The purpose of the full model is to see how all four predictors work together. The gene coefficient (3.02), the region coefficient (3.04) and the year coefficient (0.163) are all positive. So isolates with another gene, isolates from the other regions, and isolates from later years are more likely to be resistant. The p values for gene, region, and year are less than 0.05. So, these predictors were statistically significant.
+
+```{r}
+newdata_full <- tibble(source_group = c("blood", "urine", "non-human", "other"),
+                       gene_group = "marR",
+                       geo_region_group = "Americas", year = 2020)
 full_model %>% predict(newdata_full, type = "response")
 ```
 
-$$\log\left(\frac{p}{1-p}\right) = -59.0 + 3.67 \times \text{gene\_other} + 0.534 \times \text{OtherRegion} + 0.0292 \times \text{year} - 0.428 \times \text{missing} - 0.941 \times \text{non-human} + 0.096 \times \text{other human} - 0.474 \times \text{urine}$$
-The full model has all four predictors.  The gene coefficient is positive (3.67), suggesting that isolates in the other gene group have higher estimated odds of resistance than marR isolates. The region coefficient is also positive (0.534), suggesting that isolates from other regions have higher estimated odds of resistance than those from the Americas. The year coefficient is positive (0.0292), suggesting a small increase in the estimated odds of resistance over time.
+```{r}
+glance(full_model)
+```
 
-For a marR isolate from the Americas in 2020, the estimated probability of resistance is 46.3% for blood and 34.9% for urine. The AIC is 1154.0. This is higher than the gene and region model (1150.4). So, adding year and source did not improve the model
+For a marR isolate from the Americas in 2020, the estimated probability of resistance is 37.6% for blood, 35.2% for urine, 29.5% for non-human and 42.1% for other. The AIC is 844.0. This is higher than the gene, region, and year model (839.1). So, adding source did not improve the model.
 
 **AIC:**
-m_year  1187.0 
-m_region 1180.7 
-m_source 1185.2 
-m_gene 1155.4 
-m_gene_region 1150.4 
-m_gene_year 1155.7 
-m_region_year  1182.6 
-m_gene_region_year 1152.0 
-m_source_gene_year  1156.0 
-full_model  1154.0 
 
-The gene and region model has the lowest AIC (1150.4), so it is my best model so far. All the models with gene have an AIC below 1157, and all the models without gene are above 1180. So gene is the most important predictor. 
+m_year  890.3 
 
+m_region 867.9 
+
+m_source 888.3 
+
+m_gene 865.5 
+
+m_gene_region 847.2 
+
+m_gene_year 865.6 
+
+m_region_year  863.4 
+
+m_gene_region_year 839.1 
+
+m_source_gene_year  866.4 
+
+full_model  844.0 
+
+The gene, region, and year model has the lowest AIC (839.1), so it is my best model so far. The full model (844.0) and the gene and region model (847.2) are next. Adding year to the gene and region model lowered the AIC, but adding source did not. 
 
 **Backward elimination**
-I also used backward elimination. It starts with the full model and removes one predictor at a time while the AIC gets lower
+
+I also used backward elimination. It starts with the full model and removes one predictor at a time while the AIC gets lower.
 
 
 ```{r}
@@ -769,43 +831,78 @@ selected_model <- stats::step(full_model, direction = "backward")
 tidy(selected_model) 
 ```
 
-In backward elimination, first source was removed and the lowest AIC was 1152.0. Then it lowered the AIC to 1150.4 by removing year. If it removes region or gene it made the AIC higher. So, the selected model has gene and region. So, gene and region could be the factors associated with ampicillin resistance in my data. 
-
+In backward elimination, first source was removed and the lowest AIC was 839.1. If it removes year (847.2), gene (863.4) or region (865.6) after that, it makes the AIC higher, so it stopped. So, the selected model has gene, region, and year. So, gene, region, and year could be the factors associated with ampicillin resistance in my data. 
 
 **Checking testing data**
+
 Now I use the testing data for my best model. I used predict() to get the probabilities, and a 0.5 threshold. If the probability is above 0.5, the isolate is classified as resistant.
 
-```{r echo = TRUE}
+```{r}
 pred <- predict(selected_model, amr_test, type = "response")
 pred_class <- factor(if_else(pred > 0.5, "resistant", "susceptible"), levels = c("susceptible", "resistant"))
 confusionMatrix(pred_class, amr_test$resistance, positive = "resistant")  
 ```
-The numbers on the diagonal are the ones that are right. So for 128 isolates, the truth was susceptible and my model said susceptible. For 7 isolates, the truth was resistant and my model also said resistant. And for 85 isolates, the truth was resistant but my model said susceptible. For 2 isolates, the truth was susceptible but my model said resistant. So, out of 222 isolates, I got 135 isolates correct. 
-The accuracy is 60.8% which is not very high. The sensitivity is very low (7.6%). It means that out of all the resistant isolates, my model found only 7 out of 92. The specificity is very high (98.5%). It means that out of all the susceptible isolates, my model got 128 out of 130 isolates. 
-Here. calling a resistant isolate susceptible is worse. If a patient has a resistant isolate. and we say it is susceptible, they would get ampicillin. And it wouldn't work. But if we call a susceptible isolate resistant, a doctor would just choose a different antibiotic. My model makes the worse mistake 85 times. So I wouldn't trust my model to find resistant. 
+
+For 92 isolates, the truth was susceptible and my model said susceptible. For 12 isolates, the truth was resistant and my model also said resistant. And for 59 isolates, the truth was resistant but my model said susceptible. For 5 isolates, the truth was susceptible but my model said resistant. So, out of 168 isolates, I got 104 isolates correct. 
+The accuracy is 61.9% which is not very high. The sensitivity is very low (16.9%). It means that out of all the resistant isolates, my model found only 12 out of 71. The specificity is very high (94.8%). It means that out of all the susceptible isolates, my model got 92 out of 97 isolates. 
+Here, calling a resistant isolate susceptible is worse. If a patient has a resistant isolate and we say it is susceptible, they would get ampicillin. And it wouldn't work. But if we call a susceptible isolate resistant, a doctor would just choose a different antibiotic. My model makes the worse mistake 59 times. So I wouldn't trust my model to find resistant isolates. 
 
 
+**Trying 0.4 Threshold**
+
+```{r}
+pred <- predict(selected_model, amr_test, type = "response")
+pred_class <- factor(if_else(pred > 0.4, "resistant", "susceptible"), levels = c("susceptible", "resistant"))
+confusionMatrix(pred_class, amr_test$resistance, positive = "resistant")  
+```
+For 90 isolates, the truth was susceptible and my model said susceptible. For 20 isolates, the truth was resistant and my model also said resistant. And for 51 isolates, the truth was resistant but my model said susceptible. For 7 isolates, the truth was susceptible but my model said resistant. So, out of 168 isolates, I got 110 isolates correct.
+
+The accuracy is 65.5%, which is little better than 61.9%. The sensitivity is low (28.2%). It means that out of all the resistant isolates, my model found only 20 out of 71. The specificity is fairly high (92.8%). It means that out of all the susceptible isolates, my model got 90 out of 97 isolates right.
+
+So, If a patient has a resistant isolate and we say it is susceptible, they would get ampicillin, and it wouldn't work. So, calling a susceptible isolate resistant is less worse than calling a resistant isolate susceptible. My model makes the worse mistake 51 times which is better than the 59 times at the 0.5 threshold, but it still misses the resistant isolates. So I wouldn't trust my model to find resistant isolates.
+ 
+**ROC Curve**
 
 ```{r}
 best_pred <- predict(selected_model, amr_test, type = "response")
-  best_pred <- as_tibble(best_pred) %>%
+best_pred <- as_tibble(best_pred) %>%
   rename(pred = value) %>%
   bind_cols(amr_test %>% select(resistance))
 
 best_pred %>%
   roc_curve(truth = resistance, pred, event_level = "second") %>%
   autoplot()
+```
+
+```{r}
 best_pred %>%
   roc_auc(truth = resistance, pred, event_level = "second") 
 ```
+
+The dashed line is random guessing. My curve is slightly better than random guessing. My curve is above the dashed line for most of the graph, but not much. The area under the curve (AUC) is 0.619. The closer the AUC is to 1, the better the model is. An AUC of 0.5 is the same as random guessing. So my model is only a little better than guessing.
 
 ## Limitations
 
 The records are not spread evenly. Most come from the Americas (856 of the 1,112 records with a region). Most were also collected in 2019 and 2020 (690 of the 1,154 records with a year), and almost all of those come from the Americas. Region, year, and source overlap, so I cannot tell which one is really linked to resistance.
 
-Some groups are very small. Asia has 12 records and Africa has 9. Most genes have only a few records, and 1,128 of the 1,174 records carry the marR gene. I cannot compare these groups with confidence.
+Some groups are very small. Asia has 12 records and Africa has 9. Most genes have only a few records, and 1,128 of the 1,174 records carry the marR gene. In my training dataset, the other gene group contained only 2 susceptible records. This imbalance may affect the reliability of the estimated gene coefficient. A larger and balanced dataset might improve the modeling analysis.  
 
-Some variables have missing values. Source is missing for 335 records, country and region for 62, year for 20, and host for 18. I left out these records when I studied each variable, so each graph uses a different number of records. These limitations make it difficult to compare groups fairly and draw strong conclusions from the results.
+Some variables have missing values. Source is missing for 335 records, country and region for 62, year for 20, and host for 18. I left out these records when I studied each variable, so each graph uses a different number of records. For the models, I removed every record with a missing value in region, year, gene, or source, so that the AIC values could be compared. Also, in my source models, I put human and non-human samples together in the source variable, so it is hard to say if a source effect comes from the body site or from the host.
+
+These limitations make it difficult to compare groups fairly and draw strong conclusions from the results. The results should be interpreted carefully and may not represent the overall population of E. coli.
+
+## Conclusion
+
+My research question was: what factors are associated with ampicillin resistance in E. coli isolates? I looked at gene, region, year, and source.
+
+The best model (gene + region + year) is the one with the lowest AIC (839.1). Source was removed in backward elimination, because taking it out lowered the AIC. All three variables were statistically significant in this model (p = 0.00012 for gene, p = 0.0000044 for region, and p = 0.0042 for year). The gene and region coefficients are positive. This means isolates with a gene other than marR and isolates from outside the Americas had a higher chance of being resistant. For a marR isolate in 2020, the estimated probability of resistance was 35.4% in the Americas and 93.3% in the other regions. The year coefficient is also positive (0.174) in this model, so the chance of resistance increased over time when gene and region remained same. But year alone had a negative coefficient (-0.0644) as year and region overlap. Most of the later records come from the Americas, where resistance is lower. And each region was sampled in different years. 
+
+The final model did not perform well on the testing dataset. At the 0.5 threshold, it got 104 of 168 isolates right (accuracy 61.9%). It was good at finding susceptible isolates (specificity 94.8%, 92 of 97), but it was bad at finding resistant isolates (sensitivity 16.9%, 12 of 71). It called 59 resistant isolates susceptible.
+
+Lowering the threshold to 0.4 helped a little (accuracy 65.5%, sensitivity 28.2%, 20 of 71). The AUC was 0.619, which is only a little better than random guessing (0.5). So I wouldn't trust my model to find resistant isolates. Missing a resistant isolate is the worse mistake, and my model makes that mistake often. 
+
+My response variable has two outcomes; Resistance is either resistant or susceptible. So, logistic regression fits. The records should also be independent of each other. I kept only one row for each biosample. So, no sample is counted twice. In logistic regression we use the confusion matrix, accuracy, and the ROC curve on the testing data instead residual plot. 
+
+The data and the sample sizes are uneven. My results are only reliable for the 838 records I used in the models. Most of them come from the Americas, from marR gene, from urine, and from 2019 and 2020. I would try to get balanced data.  I would collect data where each group has a good number of both resistant and susceptible isolates. I would also make sure the test set is balanced. So I can see how well the model works for each group. It could also be possible to try other models than logistic regression, and they could fit better. In my model, gene, region, and year were linked to resistance, but they did not predict well. So I would include other factors, like bacterial mutations, antibiotic exposure, and environmental conditions, which might give a better association with ampicillin resistance.
 
 
-## dont interpret intercept
