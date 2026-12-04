@@ -493,7 +493,7 @@ I chose four predictors from my dataset: gene, geographical region, collection y
 For source_group, I chose urine and blood because they are the biggest groups. Urine has 547 records and blood has 54. The other body sites (respiratory, wound, tissue, and others) have only a few records each, so I put them together as "other". I kept the records with a missing source as their own group "missing". The records from non-human hosts are "non-human" group. 
 
 
-```{r echo = TRUE}
+```{r}
 amr_model <- amr_ecoli %>%
   mutate(resistance = fct_relevel(resistance, "susceptible", "resistant"),   
          gene_group = if_else(gene == "marR", "marR", "other"),             
@@ -512,7 +512,7 @@ amr_model
 The modeling data has 1,109 rows.
 
 ## Performing the split
-```{r echo = TRUE}
+```{r}
 set.seed(210)  
 # Put 80% of the data into the training set 
 amr_split <- initial_split(amr_model, prop = 0.80)
@@ -521,12 +521,12 @@ amr_train <- training(amr_split)
 amr_test  <- testing(amr_split)     
 ```
 
-```{r echo = TRUE}
+```{r}
 glimpse(amr_train)
 ```
 
 
-```{r echo = TRUE}
+```{r}
 glimpse(amr_test)
 ```
 The training set has 887 rows and the testing set has 222 rows. 
@@ -534,17 +534,17 @@ The training set has 887 rows and the testing set has 222 rows.
 
 ## Inspect some Categorical variables:
 
-```{r echo = TRUE}
+```{r}
 amr_train %>%
   count(resistance, gene_group)  
 ```
 
-```{r echo = TRUE}
+```{r}
 amr_train %>%
   count(resistance, geo_region_group)
 ```
 
-```{r echo = TRUE}
+```{r}
 amr_train %>%
   count(resistance, source_group)
 ```
@@ -558,13 +558,13 @@ First, I did modeling with one predictor and then I made models with multiple pr
 
 **Model with year**
 
-```{r echo = TRUE}
+```{r}
 m_year <- glm(resistance ~ year, data = amr_train, family = "binomial")
 tidy(m_year)
 glance(m_year)
 ```
 
-```{r echo = TRUE}
+```{r}
 newdata <- tibble(year = c(2008, 2016, 2024))
 m_year %>% predict(newdata, type = "response")
 ```
@@ -577,7 +577,7 @@ The p-value is 0.066 > 0.05, so the relationship between collection year and amp
 
 **Model with geographical region**
 
-```{r echo = TRUE}
+```{r}
 m_region <- glm(resistance ~ geo_region_group, data = amr_train, family = "binomial")
 tidy(m_region)
 glance(m_region)
@@ -585,7 +585,7 @@ glance(m_region)
 
 
 
-```{r echo = TRUE}
+```{r}
 newdata_region <- tibble(geo_region_group = c("Americas", "other region"))
 m_region %>% predict(newdata_region, type = "response")
 ```
@@ -596,13 +596,13 @@ Here the region coefficient is positive (0.500), so isolates from the other regi
 
 **Model with source**
  
-```{r echo = TRUE}
+```{r}
 m_source <- glm(resistance ~ source_group, data = amr_train, family = "binomial")
 tidy(m_source)
 glance(m_source)
 ```
 
-```{r echo = TRUE}
+```{r}
 newdata_source <- tibble(source_group = c("blood", "urine", "missing", "non-human", "other"))
 m_source %>% predict(newdata_source, type = "response")
 ```
@@ -616,13 +616,13 @@ For my research question, this model does not provide strong evidence that isola
 
 **Model with gene**
  
-```{r echo = TRUE}
+```{r}
 m_gene <- glm(resistance ~ gene_group, data = amr_train, family = "binomial")
 tidy(m_gene)
 glance(m_gene)
 ```
 
-```{r echo = TRUE}
+```{r}
 newdata_gene <- tibble(gene_group = c("marR", "other"))
 m_gene %>% predict(newdata_gene, type = "response")
 ```
@@ -636,13 +636,13 @@ I want to see if the gene helps to predict resistance. The variable gene_other i
 
 **Gene and region**
  
-```{r echo = TRUE}
+```{r}
 m_gene_region <- glm(resistance ~ gene_group + geo_region_group, data = amr_train, family = "binomial") 
 tidy(m_gene_region)
 glance(m_gene_region)
 ```
 
-```{r echo = TRUE}
+```{r}
 newdata_gr <- tibble(gene_group = c("marR", "marR", "other", "other"),
                      geo_region_group = c("Americas", "other region", "Americas", "other region"))
 m_gene_region %>% predict(newdata_gr, type = "response")
@@ -655,14 +655,14 @@ The gene coefficient (3.52) is positive, so isolates with another gene have a hi
 
 **Gene and year**
 
-```{r echo = TRUE}
+```{r}
 m_gene_year <- glm(resistance ~ gene_group + year, data = amr_train, family = "binomial")
 tidy(m_gene_year)
 glance(m_gene_year)
 ```
 
 
-```{r echo = TRUE}
+```{r}
 newdata_gy <- tibble(gene_group = "marR", year = c(2008, 2016, 2024))
 m_gene_year %>% predict(newdata_gy, type = "response")
 ```
@@ -674,13 +674,13 @@ For marR isolates, the predicted probability of resistance decreases from 43.6% 
 
 **Region and year**
 
-```{r echo = TRUE}
+```{r}
 m_region_year <- glm(resistance ~ geo_region_group + year, data = amr_train, family = "binomial")
 tidy(m_region_year)
 glance(m_region_year)
 ```
 
-```{r echo = TRUE}
+```{r}
 newdata_ry <- tibble(geo_region_group = c("Americas", "other region"), year = 2020)
 m_region_year %>% predict(newdata_ry, type = "response")
 ```
@@ -690,13 +690,13 @@ The region coefficient is positive (0.553), suggesting that isolates from other 
 
 **Gene, region, and year**
 
-```{r echo = TRUE}
+```{r}
 m_gene_region_year <- glm(resistance ~ gene_group + geo_region_group + year, data = amr_train, family = "binomial")
 tidy(m_gene_region_year)
 glance(m_gene_region_year)
 ```
 
-```{r echo = TRUE}
+```{r}
 newdata_gry <- tibble(gene_group = "marR", geo_region_group = c("Americas", "other region"), year = 2020)
 m_gene_region_year %>% predict(newdata_gry, type = "response")
 ```
@@ -715,7 +715,7 @@ tidy(m_source_gene_year)
 glance(m_source_gene_year)
 ```
 
-```{r echo = TRUE}
+```{r}
 newdata_sgy <- tibble(source_group = c("blood", "urine", "missing", "non-human", "other"),
                       gene_group = "marR", year = 2020)
 m_source_gene_year %>% predict(newdata_sgy, type = "response")
@@ -725,14 +725,14 @@ $$\log\left(\frac{p}{1-p}\right) = -35.1 - 0.225 \times \text{missing} - 1.03 \t
 For a marR isolate in 2020, the estimated probability of resistance is 49.7% for blood, 35.0% for urine, 44.1% for missing, 26.0% for non-human and 51.4% for other human. The AIC is 1156.0. This is higher than the gene, region, and year model (1152.0), so this model is not better.
 
 **Full Model**
-```{r echo = TRUE}
+```{r}
 full_model <- glm(resistance ~ gene_group + geo_region_group + year + source_group,
                   data = amr_train, family = "binomial")
 tidy(full_model)
 glance(full_model)
 ```
 
-```{r echo = TRUE}
+```{r}
 newdata_full <- tibble(source_group = c("blood", "urine", "missing", "non-human", "other"),
                        gene_group = "marR", geo_region_group = "Americas", year = 2020)
 full_model %>% predict(newdata_full, type = "response")
@@ -762,16 +762,15 @@ The gene and region model has the lowest AIC (1150.4), so it is my best model so
 I also used backward elimination. It starts with the full model and removes one predictor at a time while the AIC gets lower
 
 
-```{r echo = TRUE}
+```{r}
 selected_model <- stats::step(full_model, direction = "backward") 
 ```
-```{r echo = TRUE}
+```{r}
 tidy(selected_model) 
 ```
 
 In backward elimination, first source was removed and the lowest AIC was 1152.0. Then it lowered the AIC to 1150.4 by removing year. If it removes region or gene it made the AIC higher. So, the selected model has gene and region. So, gene and region could be the factors associated with ampicillin resistance in my data. 
 
-**how to write about this**
 
 **Checking testing data**
 Now I use the testing data for my best model. I used predict() to get the probabilities, and a 0.5 threshold. If the probability is above 0.5, the isolate is classified as resistant.
@@ -787,7 +786,7 @@ Here. calling a resistant isolate susceptible is worse. If a patient has a resis
 
 
 
-```{r echo = TRUE}
+```{r}
 best_pred <- predict(selected_model, amr_test, type = "response")
   best_pred <- as_tibble(best_pred) %>%
   rename(pred = value) %>%
