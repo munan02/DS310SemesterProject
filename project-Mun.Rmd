@@ -493,7 +493,9 @@ This visualization compares ampicillin resistance across seven isolation sources
 
 I have used logistic regression model because my response variable has two categorical values (susceptible or resistant). My model predicts the probability that an isolate is resistant. Resistance is 1 if the isolate is resistant and 0 if it is susceptible. 
 
-I chose four predictors from my dataset: gene, geographical region, collection year, and isolation source. There are only a few records that have a gene other than marR. Asia and Africa region have few records compared to Americas. So, I combined them. Gene became "marR" or "other" and region became "Americas", or "other region".
+I chose four predictors from my dataset: gene, geographical region, collection year, and isolation source.  I did not use reference sequence identity because it is same for resistant and susceptible isolates in my graphs and don't tell much about resistance. I also did not use measurement, because it is the lab test result that is used to decide if an isolate is resistant or susceptible, so it would not be a factor that explains resistance.
+
+There are only a few records that have a gene other than marR. Asia and Africa region have few records compared to Americas. So, I combined them. Gene became "marR" or "other" and region became "Americas", or "other region".
 
 For source_group, urine and blood have more observations compared to the other body sites (respiratory, wound, tissue, and others). So I put them together as "other". The records from non-human hosts are in "non-human" group. For my visualization, I only looked at human samples. But in the model I kept non-human samples too. I put human and non-human sources in my modeling because my research questions asks if source is linked to resistance.
 
